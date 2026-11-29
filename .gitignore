@@ -1,0 +1,17 @@
+# Рабочая копия учебного проекта
+work/
+
+# Личные инструкции Claude Code
+# (только в корне: примеры CLAUDE.local.md в modules/*/solution коммитятся намеренно)
+/CLAUDE.local.md
+/.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+todos.json
+
+# OS
+.DS_Store
+Thumbs.db
