@@ -1,13 +1,12 @@
 ---
 paths:
-  - "tests/**/*.py"
+  - "src/test/kotlin/**/*.kt"
 ---
 
 # Правила для тестов
 
-- Фреймворк — `unittest`; pytest не используется.
-- Каждый тест хранилища создаёт временную папку через `tempfile.TemporaryDirectory()`
-  в `setUp` и удаляет в `tearDown`.
-- Никогда не читай и не пиши реальный `todos.json` в текущей папке.
-- Имена: `test_<что>_<условие>`, например `test_mark_done_unknown_id_raises`.
-- На каждую ветку ошибки — отдельный тест.
+- Тесты на `kotlin.test` поверх JUnit 5; аннотация `@Test` из `kotlin.test`.
+- Тесты хранилища получают временную папку через `@TempDir lateinit var dir: Path`.
+- Никогда не читай и не пиши реальный `todos.json` в папке проекта.
+- Имена в camelCase: `<что><When/Returns/Throws><условие>`, например `markDoneThrowsWhenIdUnknown`.
+- На каждую ветку ошибки — отдельный тест; исключения проверяй через `assertFailsWith<...>`.

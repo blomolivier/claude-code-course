@@ -6,11 +6,17 @@ work/
 /CLAUDE.local.md
 /.claude/settings.local.json
 
-# Python
-__pycache__/
-*.pyc
-.pytest_cache/
+# Gradle / Kotlin
+.gradle/
+build/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
 todos.json
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
 
 # OS
 .DS_Store

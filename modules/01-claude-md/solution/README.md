@@ -11,33 +11,28 @@ work/
 
 ## Разбор решения
 
-- **Команды** даны точно, с указанием, когда их запускать.
+- **Команды** даны точно, для обеих ОС, с указанием, когда их запускать.
 - **Структура** указывает границы ответственности: «логики хранения здесь нет». Это не даёт Claude
   смешивать слои.
-- **Правило совместимости** указывает конкретное место (`Task.from_dict`), а не просто
-  «будь осторожен».
+- **Правило совместимости** объясняет, *почему* нужно значение по умолчанию: без него
+  kotlinx.serialization выбросит `MissingFieldException` на старом файле. Правило с причиной
+  соблюдается лучше, чем голый запрет.
 - **Глоссарий** вынесен в отдельный файл и подключён импортом. Контекст это не экономит, зато
   главный файл остаётся читаемым.
 - **CLAUDE.local.md** содержит легко проверяемый маркер.
 
 ## Ожидаемое изменение для `priority`
 
-```python
-@dataclass
-class Task:
-    id: int
-    title: str
-    done: bool = False
-    priority: int = 0
-
-    @classmethod
-    def from_dict(cls, data: dict) -> "Task":
-        return cls(
-            id=data["id"],
-            title=data["title"],
-            done=data.get("done", False),
-            priority=data.get("priority", 0),
-        )
+```kotlin
+@Serializable
+data class Task(
+    val id: Int,
+    val title: String,
+    val done: Boolean = false,
+    val priority: Int = 0,
+)
 ```
 
-Плюс тест, который загружает JSON **без** `priority` и проверяет значение `0`.
+Плюс тест в `StorageTest.kt`, который пишет в файл JSON **без** `priority` и проверяет,
+что после загрузки `priority == 0`. Готовый образец такого теста уже есть:
+`loadReadsOldFileWithoutOptionalFields`.

@@ -1,25 +1,25 @@
 # todo-cli
 
-Консольный список задач на Python 3.10+, только стандартная библиотека.
+Консольный список задач на Kotlin (JVM), сборка Gradle (Kotlin DSL).
 Термины проекта: @docs/glossary.md
 
 ## Команды
 
-- Запуск: `python -m todo <add|list|done> ...`
-- Тесты: `python -m unittest discover -s tests`. Запускай после каждого изменения кода.
+- Тесты: `./gradlew test` (Windows: `.\gradlew.bat test`). Запускай после каждого изменения кода.
+- Запуск: `./gradlew run --args="add Buy milk"`
 
 ## Структура
 
-- `todo/cli.py` — разбор аргументов (argparse) и вывод. Логики хранения здесь нет.
-- `todo/storage.py` — вся работа с `todos.json`.
-- `todo/models.py` — dataclass `Task`.
-- `tests/` — unittest, один файл на модуль: `test_<module>.py`.
+- `src/main/kotlin/todo/Cli.kt` — `runCli`: разбор аргументов и вывод. Логики хранения здесь нет.
+- `src/main/kotlin/todo/Storage.kt` — вся работа с `todos.json`.
+- `src/main/kotlin/todo/Task.kt` — `@Serializable data class Task`.
+- `src/test/kotlin/todo/` — JUnit 5 через `kotlin.test`, файл `<Class>Test.kt` на класс.
 
 ## Соглашения
 
-- Только стандартная библиотека. Новые зависимости — сначала спроси.
-- Type hints у всех публичных функций.
-- Сообщения пользователю — на русском; код, имена и комментарии — на английском.
-- Формат `todos.json` обратно совместим: новые поля только необязательные, со значением
-  по умолчанию в `Task.from_dict`.
-- Новая команда CLI = подкоманда в `build_parser()` + ветка в `main()` + тест.
+- Зависимости: только stdlib и kotlinx.serialization. Новые зависимости — сначала спроси.
+- У публичных функций явно указан тип возврата.
+- Сообщения CLI и комментарии в коде — на английском.
+- Формат `todos.json` обратно совместим: новое поле `Task` всегда со значением по умолчанию
+  в конструкторе, иначе старые файлы не прочитаются (`MissingFieldException`).
+- Новая команда CLI = ветка в `when` внутри `runCli` + строка в `USAGE` + тест.

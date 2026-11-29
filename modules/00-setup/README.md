@@ -1,26 +1,30 @@
-# Модуль 00. Установка и первый запуск
+# Модуль 00. Установка и первый запуск в IntelliJ IDEA
 
 **Цели модуля**
 
-- установить Claude Code и войти в аккаунт;
-- запустить первую сессию в учебном проекте;
+- установить бесплатную IntelliJ IDEA, Claude Code и плагин Claude Code для JetBrains;
+- открыть учебный проект и запустить Claude прямо из IDE;
 - понять, из каких частей складывается контекст Claude и где в нём место rules, skills и subagents.
 
-⏱ ~20 минут
+⏱ ~30 минут
 
 ---
 
 ## 1. Что нужно заранее
 
-- Терминал: PowerShell на Windows, Terminal на macOS, любой shell на Linux.
-- Подписка Claude (Pro, Max, Team или Enterprise) или аккаунт Claude Console.
-- Python 3.10+ для учебного проекта.
+- **IntelliJ IDEA** — бесплатная версия. Начиная с 2025.3 Community и Ultimate объединены в один
+  продукт: скачайте [IntelliJ IDEA](https://www.jetbrains.com/idea/download/) и просто не
+  активируйте подписку. Бесплатных возможностей хватает для Kotlin и Gradle.
+- **Подписка Claude** (Pro, Max, Team или Enterprise) или аккаунт Claude Console. Сам Claude Code
+  бесплатно не работает; бесплатна только IDE.
+- **JDK** скачивать отдельно не нужно: IntelliJ предложит скачать его сама.
 - **Windows:** рекомендуется установить [Git for Windows](https://git-scm.com/downloads/win).
   Тогда Claude Code сможет пользоваться Bash. Без него он работает через PowerShell.
 
-## 2. Установка
+## 2. Установка Claude Code (CLI)
 
-Выполните команду для своей системы.
+Плагин для IntelliJ **не содержит** Claude Code внутри: он запускает команду `claude`
+во встроенном терминале IDE. Поэтому сначала ставим CLI.
 
 **Windows PowerShell** (в приглашении видно `PS C:\`):
 
@@ -34,9 +38,6 @@ irm https://claude.ai/install.ps1 | iex
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Есть и другие способы: `winget install Anthropic.ClaudeCode` или `brew install --cask claude-code`.
-Учтите, что они не обновляются автоматически, в отличие от нативной установки.
-
 Откройте **новое** окно терминала и проверьте установку:
 
 ```bash
@@ -47,14 +48,52 @@ claude --version
 нет в `PATH`. Решение описано в
 [Troubleshoot installation](https://code.claude.com/docs/en/troubleshoot-install).
 
-## 3. Первая сессия
+## 3. Плагин Claude Code для IntelliJ
 
-```bash
-cd путь/к/репозиторию/курса
-cp -r playground work     # PowerShell: Copy-Item -Recurse playground work
-cd work
-claude
-```
+1. В IntelliJ: **Settings → Plugins → Marketplace**, найдите **Claude Code** и нажмите **Install**.
+   Страница плагина: <https://plugins.jetbrains.com/plugin/27310-claude-code-beta->.
+2. Перезапустите IDE.
+3. **Важная настройка Esc.** В терминале IntelliJ клавиша Esc по умолчанию переводит фокус
+   в редактор, и прервать Claude не получится. Откройте **Settings → Tools → Terminal** и снимите
+   галочку **Move focus to the editor with Escape**.
+
+Что даёт плагин:
+
+| Возможность | Как пользоваться |
+|-------------|------------------|
+| Быстрый запуск | `Ctrl+Esc` (macOS: `Cmd+Esc`) или кнопка Claude Code в интерфейсе |
+| Diff в IDE | Изменения Claude открываются в привычном окне сравнения IntelliJ |
+| Контекст выделения | Выделенный код и открытый файл автоматически передаются Claude |
+| Ссылка на файл | `Alt+Ctrl+K` (macOS: `Cmd+Option+K`) вставляет ссылку вида `@src/main/kotlin/todo/Cli.kt#L1-20` |
+| Ошибки IDE | Claude может прочитать предупреждения и ошибки инспекций IntelliJ |
+
+> Если плагин пишет «Cannot launch Claude Code», значит, IDE не видит `claude` в `PATH`.
+> Укажите полный путь в **Settings → Tools → Claude Code [Beta] → Claude command**.
+
+## 4. Открываем учебный проект
+
+1. Скопируйте папку `playground` в `work` (в проводнике или командой):
+
+   ```powershell
+   # Windows PowerShell, в корне репозитория курса
+   Copy-Item -Recurse playground work
+   ```
+
+   ```bash
+   # macOS / Linux
+   cp -r playground work
+   ```
+
+2. В IntelliJ: **File → Open…** → выберите папку `work` → **Open** → **Trust Project**.
+3. IntelliJ распознает Gradle-проект и скачает зависимости (справа появится вкладка **Gradle**).
+   Если IDE попросит JDK, выберите **Download JDK** → версия 21.
+4. Проверьте, что всё собирается: правый клик по `src/test/kotlin` → **Run 'Tests in…'**.
+   Все 5 тестов должны пройти.
+
+## 5. Первая сессия
+
+Нажмите `Ctrl+Esc` или откройте встроенный терминал (**View → Tool Windows → Terminal**)
+и выполните `claude`. Важно, чтобы Claude запускался из **корня проекта** `work/`.
 
 При первом запуске Claude Code предложит войти через браузер. После входа попробуйте:
 
@@ -63,27 +102,33 @@ claude
 ```
 
 ```text
-запусти тесты и расскажи результат
+запусти тесты через gradle и расскажи результат
 ```
 
-Когда Claude захочет выполнить команду или изменить файл, он спросит разрешения.
-Режим разрешений переключается сочетанием `Shift+Tab`.
+Когда Claude захочет выполнить команду или изменить файл, он спросит разрешения. Изменения файлов
+появятся в окне diff IntelliJ: там их удобно просмотреть перед тем, как принять.
+
+> ⚠️ Не включайте режим автопринятия правок (`acceptEdits`) в IDE без необходимости: Claude может
+> изменить файлы конфигурации IDE, которые IntelliJ выполняет автоматически. Для обучения
+> оставьте режим по умолчанию, в котором Claude спрашивает разрешение на каждую правку.
+> Режимы переключаются сочетанием `Shift+Tab`.
 
 ### Полезные команды
 
 | Где | Команда | Что делает |
 |-----|---------|------------|
 | Терминал | `claude` | Интерактивная сессия |
-| Терминал | `claude -p "вопрос"` | Один запрос без интерактивного режима |
 | Терминал | `claude -c` | Продолжить последний разговор в этой папке |
 | Сессия | `/help` | Список команд |
 | Сессия | `/clear` | Очистить историю разговора |
 | Сессия | `/memory` | Посмотреть и открыть загруженные файлы памяти |
 | Сессия | `/agents` | Управление subagents |
+| Сессия | `/ide` | Подключиться к IntelliJ, если Claude запущен во внешнем терминале |
+| Сессия | `/config` | Настройки, например где показывать diff: в IDE или в терминале |
 | Сессия | `/` | Меню команд и skills |
 | Сессия | `/exit` | Выйти |
 
-## 4. Главная идея курса: контекст
+## 6. Главная идея курса: контекст
 
 Каждая сессия начинается с **чистого** контекстного окна. Claude не помнит прошлые разговоры.
 Всё, что он «знает» о вашем проекте, попадает в контекст из нескольких источников:
@@ -94,6 +139,7 @@ claude
 │ rules с paths                 ← при работе с нужными файлами     │
 │ Описания всех skills          ← всегда, коротко (модуль 03)      │
 │ Полный текст skill            ← только когда skill вызван        │
+│ Выделение и открытый файл в IntelliJ (плагин)                    │
 │ Ваш разговор и прочитанные файлы                                 │
 └───────────────┬──────────────────────────────────────────────────┘
                 │ поручение
@@ -136,9 +182,19 @@ claude
 
 </details>
 
+## Если что-то не работает
+
+| Симптом | Решение |
+|---------|---------|
+| «Cannot launch Claude Code» | Проверьте `claude --version` в обычном терминале; укажите путь в настройках плагина |
+| Esc не прерывает Claude | Settings → Tools → Terminal → снять **Move focus to the editor with Escape** |
+| Diff показывается в терминале, а не в IDE | Запускайте `claude` из терминала IntelliJ или выполните `/ide`; в `/config` поставьте **Diff tool** = `auto` |
+| `/ide` пишет «No available IDEs detected» | Проверьте, что плагин включён, полностью перезапустите IntelliJ |
+| Gradle не может скачать зависимости | Проверьте интернет и прокси в Settings → Appearance & Behavior → System Settings → HTTP Proxy |
+
 ## Что дальше
 
-[Модуль 01 → CLAUDE.md](../01-claude-md/)
+[Задание →](exercise.md) · [Модуль 01 → CLAUDE.md](../01-claude-md/)
 
 **Документация:** [Quickstart](https://code.claude.com/docs/en/quickstart) ·
-[How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)
+[JetBrains IDEs](https://code.claude.com/docs/en/jetbrains)
